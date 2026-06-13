@@ -12,10 +12,13 @@ phase's agent work before the current sim work is validated.
 - [x] shop.py: minimal shop (offer jokers + reroll + buy/sell), economy
 - [x] agents/heuristic_agent.py: flush / strongest-hand + simple economy
 - [x] agents/random_agent.py: uniform over legal_actions() (smoke-tests the loop)
-- [ ] install Lovely + Steamodded + coder/balatrobot; drive the REAL game with
+- [x] install Lovely + Steamodded + coder/balatrobot; drive the REAL game with
       a scripted policy; validate 3 scoring cases from tests against the real game
+      (scripts/validate_scoring_vs_real.py: 12/12 hands match across High Card,
+      Pair, Two Pair, Flush)
 - Done when: heuristic clears antes 1-2 consistently in sim; scoring validated
   against the real game on a few hands; you can step the real game programmatically.
+  ALL THREE MET -> Phase 0 complete.
 
 ## Phase 1: RL on the simulator (3-6 weeks)
 - [ ] balatro_env/: Gymnasium env, observation encoder, factored+masked actions

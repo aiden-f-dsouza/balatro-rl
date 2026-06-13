@@ -2,6 +2,26 @@
 
 Append-only log of decisions and why. Newest at top.
 
+## D11. RED deck +1 discard is a known, unmodelled sim-vs-real gap
+Validating against the real game (RED deck) showed the round deals 4 discards,
+not 3 — the Red Deck grants +1 discard. config.V1_DISCARDS_PER_ROUND is 3 (the
+base). This does not affect scoring (validated independently), so it did not
+block Phase 0, but the sim under-models discards by one for the RED deck. TODO:
+either model deck modifiers or switch the documented v1 deck to a plain 52 with
+base rules. Left unchanged for now to avoid perturbing the heuristic baseline
+and its tests mid-validation.
+
+## D10. Scoring validated against the real game via a scripted harness
+scripts/validate_scoring_vs_real.py drives the live balatrobot JSON-RPC API
+(reused unmodified, per D4): seeds a run, reads the dealt hand, plays the best
+5-card hand, and asserts the real game's round.chips equals score_hand() on the
+same cards. 12/12 seeded hands matched exactly across High Card, Pair, Two Pair,
+and Flush. This is the validation the whole project's trust depends on (CLAUDE.md
+hard rule) and it passed. The harness lives in scripts/ (not bridge/) because
+bridge/ is reserved for the Phase 3 live RL backend; this is a one-shot
+validation tool, not the training bridge. It needs the game running, so it is a
+script, not a pytest test.
+
 ## D9. Repo flattened to root
 The scaffold shipped nested at balatro-rl-scaffold/balatro-rl/ with byte-identical
 duplicate modules also loose at the repo root. Flattened to the root and deleted
