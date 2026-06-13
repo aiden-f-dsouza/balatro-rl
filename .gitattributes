@@ -1,0 +1,5 @@
+# Normalize line endings: store and check out all text files as LF.
+# Overrides the Windows system core.autocrlf=true, which otherwise warns
+# "LF will be replaced by CRLF" on every git operation. Binary files are
+# still auto-detected and left untouched.
+* text=auto eol=lf
