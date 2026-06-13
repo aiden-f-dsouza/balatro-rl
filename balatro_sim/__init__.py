@@ -5,8 +5,8 @@ The Gymnasium env comes in Phase 1 (see .claude/ROADMAP.md).
 """
 
 from .cards import C, Card, Edition, Enhancement, Rank, Seal, Suit
-from .config import HandType
-from .deck import Deck, standard_52
+from .config import DECK_MODIFIERS, DeckModifier, DeckType, HandType
+from .deck import Deck, build_deck, standard_52
 from .engine import (
     Action,
     BuyJoker,
@@ -41,6 +41,10 @@ __all__ = [
     "make",
     "Deck",
     "standard_52",
+    "build_deck",
+    "DeckType",
+    "DeckModifier",
+    "DECK_MODIFIERS",
     "Shop",
     "sell_value",
     "Engine",

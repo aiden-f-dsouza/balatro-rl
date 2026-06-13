@@ -50,7 +50,7 @@ def test_select_blind_deals_a_round():
     assert eng.phase is Phase.PLAYING
     assert len(eng.hand) == 8
     assert eng.hands_left == 4
-    assert eng.discards_left == 3
+    assert eng.discards_left == 4  # default RED deck: base 3 discards + 1
     assert eng.round_score == 0
     assert eng.blind_requirement == 300  # ante 1 small blind
 
@@ -75,7 +75,7 @@ def test_discard_redraws_to_hand_size():
     eng = engine_in_round()
     kept = [eng.hand[i] for i in range(3, 8)]
     eng.step(Discard((0, 1, 2)))
-    assert eng.discards_left == 2
+    assert eng.discards_left == 3  # RED deck starts with 4
     assert len(eng.hand) == 8
     assert eng.hand[:5] == kept  # kept cards stay, draws append
 

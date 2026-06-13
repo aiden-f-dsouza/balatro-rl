@@ -38,15 +38,12 @@ from .cards import Card
 from .config import (
     BLIND_BASE_REQUIREMENT,
     BLIND_CASH_REWARD,
+    DECK_MODIFIERS,
     INTEREST_CAP,
     V1_ANTES,
-    V1_DISCARDS_PER_ROUND,
-    V1_HAND_SIZE,
-    V1_HANDS_PER_ROUND,
-    V1_MAX_JOKERS,
-    V1_STARTING_MONEY,
+    DeckType,
 )
-from .deck import Deck
+from .deck import Deck, build_deck
 from .jokers import Joker
 from .scoring import score_hand
 from .shop import Shop, sell_value
@@ -101,15 +98,22 @@ Action = SelectBlind | PlayHand | Discard | BuyJoker | SellJoker | Reroll | Leav
 
 
 class Engine:
-    def __init__(self, seed: int | None = None):
+    def __init__(self, seed: int | None = None, deck: DeckType = DeckType.RED):
         self.rng = random.Random(seed)
-        self.deck = Deck(self.rng)
+        self.deck_type = deck
+        mod = DECK_MODIFIERS[deck]
+        self.base_hands = mod.hands
+        self.base_discards = mod.discards
+        self.hand_size = mod.hand_size
+        self.max_jokers = mod.joker_slots
+
+        self.deck = Deck(self.rng, build_deck(mod.composition))
         self.shop = Shop(self.rng)
 
         self.phase = Phase.BLIND_SELECT
         self.ante = 1
         self.blind_index = 0  # 0 small, 1 big, 2 boss
-        self.money = V1_STARTING_MONEY
+        self.money = mod.starting_money
         self.jokers: list[Joker] = []
 
         # Per-round state, set by SelectBlind.
@@ -136,7 +140,7 @@ class Engine:
 
         if self.phase is Phase.SHOP:
             actions = []
-            if len(self.jokers) < V1_MAX_JOKERS:
+            if len(self.jokers) < self.max_jokers:
                 actions += [
                     BuyJoker(i)
                     for i, j in enumerate(self.shop.offers)
@@ -180,10 +184,10 @@ class Engine:
     def _start_round(self) -> None:
         self.blind_requirement = BLIND_BASE_REQUIREMENT[self.ante][self.blind_index]
         self.round_score = 0
-        self.hands_left = V1_HANDS_PER_ROUND
-        self.discards_left = V1_DISCARDS_PER_ROUND
+        self.hands_left = self.base_hands
+        self.discards_left = self.base_discards
         self.deck.new_round()
-        self.hand = self.deck.draw(V1_HAND_SIZE)
+        self.hand = self.deck.draw(self.hand_size)
         self.phase = Phase.PLAYING
 
     def _play(self, indices: tuple[int, ...]) -> None:
@@ -214,7 +218,7 @@ class Engine:
         offer = self.shop.offers[slot]
         if offer is None:
             raise ValueError(f"Shop slot {slot} is empty.")
-        if len(self.jokers) >= V1_MAX_JOKERS:
+        if len(self.jokers) >= self.max_jokers:
             raise ValueError("Joker slots full.")
         if self.money < offer.cost:
             raise ValueError("Cannot afford joker.")
@@ -240,4 +244,4 @@ class Engine:
         return taken
 
     def _refill_hand(self) -> None:
-        self.hand += self.deck.draw(V1_HAND_SIZE - len(self.hand))
+        self.hand += self.deck.draw(self.hand_size - len(self.hand))

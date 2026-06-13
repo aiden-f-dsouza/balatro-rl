@@ -6,6 +6,7 @@ after it demonstrably learns. See .claude/DECISIONS.md.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from enum import Enum
 
 
@@ -63,26 +64,31 @@ HAND_LEVEL_INCREMENT: dict[HandType, tuple[int, int]] = {
 
 
 # ----- Reduced v1 scope -----------------------------------------------------
-# One deck (red / standard 52), white stake, antes 1..8.
-# A curated joker set spanning the real archetypes (see jokers.py).
-# No vouchers, tarot, spectral, editions, or seals in v1. Add in Phase 2.
+# White stake, antes 1..8. A curated joker set spanning the real archetypes
+# (see jokers.py). No vouchers, tarot, spectral, editions, or seals in v1.
+# Deck is chosen per run (see DeckType below); default is RED.
 
 V1_ANTES = 8
-V1_HANDS_PER_ROUND = 4      # base hands
-V1_DISCARDS_PER_ROUND = 3   # base discards
-V1_HAND_SIZE = 8            # cards drawn to hand
+# Base per-round values (the "no-modifier" baseline a deck modifies). Confirmed
+# against the real game: every deck reports 4 hands / 3 discards / $4 / hand
+# size 8 / 5 joker slots before its own modifier is applied.
+V1_HANDS_PER_ROUND = 4
+V1_DISCARDS_PER_ROUND = 3
+V1_HAND_SIZE = 8
 V1_STARTING_MONEY = 4
-V1_MAX_JOKERS = 5           # joker slots
+V1_MAX_JOKERS = 5
 
-# Cash-out economy. Best-effort real-game values; TODO validate via bridge:
-# blind reward $3/$4/$5 (small/big/boss), $1 per unused hand, interest $1 per
-# $5 held (computed on money BEFORE this cash-out's earnings), capped at $5.
+# Cash-out economy. Validated against the real game (RED deck, ante 1): small
+# reward $3 and $1 per unused hand are exact (beat small blind with 2 hands
+# left -> +$5 = $3 + $2). Interest ($1 per $5 held, capped) and big/boss
+# rewards ($4/$5) are canonical values not yet exercised live (held < $5; big/
+# boss not reached). TODO: confirm interest + big/boss when reachable.
 BLIND_CASH_REWARD = (3, 4, 5)  # small, big, boss
 INTEREST_CAP = 5
 
-# Blind score requirements scale per ante. The real curve is nonlinear and
-# stake-dependent; this is a placeholder shape to get the loop running.
-# Replace with validated values in Phase 1 (TODO). small / big / boss per ante.
+# Blind score requirements per ante (white stake). small = ante base, big =
+# 1.5x, boss = 2x. Ante 1 (300/450/600) confirmed live; antes 2-8 use the
+# canonical white-stake base curve. TODO: confirm antes 2-8 when reachable.
 BLIND_BASE_REQUIREMENT = {
     1: (300, 450, 600),
     2: (800, 1200, 1600),
@@ -92,4 +98,51 @@ BLIND_BASE_REQUIREMENT = {
     6: (20000, 30000, 40000),
     7: (35000, 52500, 70000),
     8: (50000, 75000, 100000),
+}
+
+
+# ----- Decks ----------------------------------------------------------------
+# In Balatro no deck is "base" -- every deck modifies something. v1 models the
+# decks whose effects fit the knobs we already have (per-round hands/discards,
+# starting money, hand size, joker slots, deck composition). All values below
+# were read directly from the real game via the bridge (scripts probe).
+#
+# Out of v1 scope (need features we don't model yet -- vouchers, consumables,
+# spectral cards, end-of-round economy changes, or scoring/blind changes):
+# GREEN, MAGIC, NEBULA, GHOST, ZODIAC, ANAGLYPH, PLASMA, ERRATIC. They are
+# deliberately omitted rather than modeled as "base", which would be wrong.
+
+class DeckType(Enum):
+    RED = "RED"
+    BLUE = "BLUE"
+    YELLOW = "YELLOW"
+    BLACK = "BLACK"
+    PAINTED = "PAINTED"
+    ABANDONED = "ABANDONED"
+    CHECKERED = "CHECKERED"
+
+
+@dataclass(frozen=True)
+class DeckModifier:
+    """Absolute per-run values for a deck. Defaults are the base baseline;
+    each deck overrides only what it changes. composition selects the card set
+    built in deck.py: 'standard' 52, 'no_face' (no J/Q/K, 40 cards), or
+    'checkered' (spades + hearts only, 52 cards)."""
+
+    hands: int = V1_HANDS_PER_ROUND
+    discards: int = V1_DISCARDS_PER_ROUND
+    starting_money: int = V1_STARTING_MONEY
+    hand_size: int = V1_HAND_SIZE
+    joker_slots: int = V1_MAX_JOKERS
+    composition: str = "standard"
+
+
+DECK_MODIFIERS: dict[DeckType, DeckModifier] = {
+    DeckType.RED: DeckModifier(discards=4),                  # +1 discard
+    DeckType.BLUE: DeckModifier(hands=5),                    # +1 hand
+    DeckType.YELLOW: DeckModifier(starting_money=14),        # +$10 start
+    DeckType.BLACK: DeckModifier(hands=3, joker_slots=6),    # -1 hand, +1 joker
+    DeckType.PAINTED: DeckModifier(hand_size=10, joker_slots=4),  # +2 hand, -1 joker
+    DeckType.ABANDONED: DeckModifier(composition="no_face"),  # no face cards
+    DeckType.CHECKERED: DeckModifier(composition="checkered"),  # spades + hearts
 }

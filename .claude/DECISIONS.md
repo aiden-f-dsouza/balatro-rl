@@ -2,7 +2,35 @@
 
 Append-only log of decisions and why. Newest at top.
 
+## D12. Decks modeled as explicit modifiers; economy validated live (resolves D11)
+In Balatro no deck is "base", so the engine no longer hardcodes base per-round
+values; it takes a DeckType (default RED) and applies a DeckModifier. We model
+only the decks expressible with the knobs we have (hands, discards, starting
+money, hand size, joker slots, deck composition), with values read directly
+from the real game: RED +1 discard, BLUE +1 hand, YELLOW +$10, BLACK -1 hand
+/+1 joker, PAINTED +2 hand size/-1 joker, ABANDONED no face cards (40),
+CHECKERED spades+hearts (52). Decks needing out-of-scope features (GREEN
+economy, MAGIC/NEBULA/GHOST/ZODIAC consumables-vouchers, ANAGLYPH tags, PLASMA
+scoring, ERRATIC random composition) are deliberately omitted, not faked as
+base. Default is RED (the v1 deck), so the sim now matches the deck the scoring
+harness validates against. This resolves D11. Heuristic baseline shifted from
+3.85 to 4.00 avg antes cleared with the extra discard (still 19/20 ante 2+).
+
+Economy validated live (RED, ante 1): blind requirements 300/450/600 match
+config exactly; small-blind cash-out paid $3 reward + $1/unused hand exactly
+($4->$9 with 2 hands left). Interest and big/boss rewards not exercised (held
+< $5; not reached) and remain canonical-by-reference. config.py comments now
+record validated-vs-by-reference status; no values needed changing.
+
 ## D11. RED deck +1 discard is a known, unmodelled sim-vs-real gap
+UPDATE: RESOLVED by D12 (decks are now modeled; RED default gives 4 discards).
+Validating against the real game (RED deck) showed the round deals 4 discards,
+not 3 — the Red Deck grants +1 discard. config.V1_DISCARDS_PER_ROUND is 3 (the
+base). This does not affect scoring (validated independently), so it did not
+block Phase 0, but the sim under-models discards by one for the RED deck. TODO:
+either model deck modifiers or switch the documented v1 deck to a plain 52 with
+base rules. Left unchanged for now to avoid perturbing the heuristic baseline
+and its tests mid-validation.
 Validating against the real game (RED deck) showed the round deals 4 discards,
 not 3 — the Red Deck grants +1 discard. config.V1_DISCARDS_PER_ROUND is 3 (the
 base). This does not affect scoring (validated independently), so it did not

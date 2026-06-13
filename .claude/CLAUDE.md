@@ -44,11 +44,13 @@ $30 credit efficiently. Do not use Colab TPUs.
 
 ## Status
 
-Phase 0 COMPLETE. Sim loop done (62 tests passing): deck + engine state machine
-+ minimal shop + random/heuristic agents. Heuristic clears antes 1-2 in 19/20
-seeded runs (`uv run python scripts/eval_phase0.py`); random clears 0. Engine
-exposes legal_actions()/step() ready for a Gym wrapper. Bridge installed
+Phase 0 COMPLETE. Sim loop done (70 tests passing): deck + engine state machine
++ minimal shop + random/heuristic agents + deck modifiers. Heuristic clears
+antes 1-2 in 19/20 seeded runs, avg 4.0 antes (`uv run python
+scripts/eval_phase0.py`); random clears 0. Engine takes a DeckType (default RED)
+and exposes legal_actions()/step() ready for a Gym wrapper. Bridge installed
 (Lovely + Steamodded + balatrobot); scoring validated against the real game,
 12/12 hands across 4 hand types (`uv run python scripts/validate_scoring_vs_real.py`
-with `uvx balatrobot serve` running). Still placeholder pending real-game checks:
-economy/blind values (D6) and RED deck +1 discard (D11). Next: Phase 1 Gym env.
+with `uvx balatrobot serve` running). Deck modifiers + ante-1 blinds + small-
+blind cash-out validated live too (D12). Still by-reference (not yet reached
+live): interest, big/boss rewards, antes 2-8 curve. Next: Phase 1 Gym env.

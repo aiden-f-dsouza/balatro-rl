@@ -22,7 +22,6 @@ from __future__ import annotations
 from collections import Counter
 from itertools import combinations
 
-from balatro_sim.config import V1_MAX_JOKERS
 from balatro_sim.engine import (
     Action,
     BuyJoker,
@@ -86,7 +85,7 @@ class HeuristicAgent:
         return best, best_score
 
     def _shop_action(self, engine: Engine) -> Action:
-        if len(engine.jokers) < V1_MAX_JOKERS:
+        if len(engine.jokers) < engine.max_jokers:
             affordable = [
                 (slot, joker)
                 for slot, joker in enumerate(engine.shop.offers)

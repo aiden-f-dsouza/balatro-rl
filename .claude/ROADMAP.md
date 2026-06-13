@@ -16,6 +16,8 @@ phase's agent work before the current sim work is validated.
       a scripted policy; validate 3 scoring cases from tests against the real game
       (scripts/validate_scoring_vs_real.py: 12/12 hands match across High Card,
       Pair, Two Pair, Flush)
+- [x] deck modifiers modeled from real-game data (7 in-scope decks, default RED);
+      ante-1 blinds + small-blind cash-out validated live (D12)
 - Done when: heuristic clears antes 1-2 consistently in sim; scoring validated
   against the real game on a few hands; you can step the real game programmatically.
   ALL THREE MET -> Phase 0 complete.

@@ -21,12 +21,33 @@ from .cards import Card, Rank, Suit
 
 def standard_52() -> list[Card]:
     """A fresh standard 52-card deck (no enhancements), unshuffled."""
-    return [Card(rank, suit) for suit in Suit for rank in Rank]
+    return build_deck("standard")
+
+
+def build_deck(composition: str) -> list[Card]:
+    """Build a deck's card set for a given composition (see config.DeckModifier):
+    'standard' (52), 'no_face' (no J/Q/K, 40 -- Abandoned deck), or 'checkered'
+    (clubs->spades, diamonds->hearts: two of each rank in spades and hearts, 52).
+    """
+    if composition == "standard":
+        return [Card(rank, suit) for suit in Suit for rank in Rank]
+    if composition == "no_face":
+        ranks = [r for r in Rank if r not in (Rank.JACK, Rank.QUEEN, Rank.KING)]
+        return [Card(rank, suit) for suit in Suit for rank in ranks]
+    if composition == "checkered":
+        return [
+            Card(rank, suit)
+            for suit in (Suit.SPADES, Suit.HEARTS)
+            for rank in Rank
+            for _ in range(2)
+        ]
+    raise ValueError(f"Unknown deck composition: {composition!r}")
 
 
 class Deck:
-    def __init__(self, rng: random.Random):
+    def __init__(self, rng: random.Random, cards: list[Card] | None = None):
         self._rng = rng
+        self._prototype = list(cards) if cards is not None else standard_52()
         self._pile: list[Card] = []
 
     @property
@@ -34,8 +55,8 @@ class Deck:
         return len(self._pile)
 
     def new_round(self) -> None:
-        """Rebuild the full 52 and shuffle. Call at the start of each blind."""
-        self._pile = standard_52()
+        """Rebuild the full deck and shuffle. Call at the start of each blind."""
+        self._pile = list(self._prototype)
         self._rng.shuffle(self._pile)
 
     def draw(self, n: int) -> list[Card]:
