@@ -2,6 +2,39 @@
 
 Append-only log of decisions and why. Newest at top.
 
+## D9. Repo flattened to root
+The scaffold shipped nested at balatro-rl-scaffold/balatro-rl/ with byte-identical
+duplicate modules also loose at the repo root. Flattened to the root and deleted
+the duplicates and the extracted zip, so there is one source of truth. uv
+link-mode is pinned to "copy" in pyproject because the repo lives under OneDrive,
+which rejects uv's default hardlinking.
+
+## D8. Engine exposes legal_actions() + step(); actions are frozen dataclasses
+The agent interface is `legal_actions()` -> exact legal Action list and
+`step(action)`. Actions are frozen dataclasses (SelectBlind, PlayHand, Discard,
+BuyJoker, SellJoker, Reroll, LeaveShop) so they are hashable/comparable, which is
+what a masked discrete action space needs in Phase 1 — the Gym wrapper can wrap
+this without refactoring the engine. PlayHand/Discard enumerate every 1-5 card
+subset of the hand (218 each at hand size 8).
+
+## D7. Phase 0 loop simplifications (flagged, not silent)
+- Cash-out is automatic on a blind win: no agent decision exists there, so it is
+  not an action.
+- No blind skipping in v1: skip tags are out of scope (D2), so skipping would be
+  strictly dominated. Re-add when tags arrive.
+- Boss blinds are plain blinds with the higher requirement; boss effects are out
+  of v1 scope.
+- A won run (ante 8 boss beaten) ends immediately at WON, skipping the final
+  cash-out/shop, since nothing can be bought after winning.
+
+## D6. Phase 0 economy values are placeholders pending bridge validation
+The cash-out math (blind reward $3/$4/$5, $1 per unused hand, $1 interest per $5
+held capped at $5), shop reroll cost ($5 base +$1 per reroll, reset each shop),
+sell value (cost // 2, min $1), and 2 shop slots are best-effort real-game values.
+They live in config.py / shop.py with TODO(validate) markers and must be confirmed
+against the real game via the bridge before training is trusted. The blind
+requirement curve was already a flagged placeholder in config.py.
+
 ## D5. Leveling off by default until validated
 HAND_LEVEL_INCREMENT values are not yet confirmed against the real game.
 Hands stay level 1 in scoring unless `hand_levels` is passed. A wrong increment

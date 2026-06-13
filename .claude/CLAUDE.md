@@ -44,5 +44,10 @@ $30 credit efficiently. Do not use Colab TPUs.
 
 ## Status
 
-Phase 0 in progress. Scoring core + tests done (22 passing). Next: deck, engine
-state machine, then the Gymnasium env and the heuristic baseline.
+Phase 0 sim loop done (62 tests passing). deck + engine state machine + minimal
+shop + random/heuristic agents all in. Heuristic clears antes 1-2 in 19/20 seeded
+runs (`uv run python scripts/eval_phase0.py`); random clears 0. Engine exposes
+legal_actions()/step() ready for a Gym wrapper. Remaining Phase 0 item: install
+the bridge and validate 3 scoring cases + the placeholder economy/blind values
+against the real game (all TODO-flagged in config.py/shop.py). Next: Phase 1 Gym
+env.

@@ -6,11 +6,12 @@ phase's agent work before the current sim work is validated.
 ## Phase 0: engine + heuristic baseline (2-4 weeks)
 - [x] cards, hands, scoring core with hand-checked tests
 - [x] joker system + a few archetype jokers
-- [ ] deck.py: 52-card deck, shuffle with a seedable RNG, draw to hand size
-- [ ] engine.py: round/ante state machine (blind select -> play/discard ->
+- [x] deck.py: 52-card deck, shuffle with a seedable RNG, draw to hand size
+- [x] engine.py: round/ante state machine (blind select -> play/discard ->
       cash out -> shop -> repeat), money, blind requirements, win/lose
-- [ ] shop.py: minimal shop (offer jokers + reroll + buy/sell), economy
-- [ ] agents/heuristic_agent.py: flush / strongest-hand + simple economy
+- [x] shop.py: minimal shop (offer jokers + reroll + buy/sell), economy
+- [x] agents/heuristic_agent.py: flush / strongest-hand + simple economy
+- [x] agents/random_agent.py: uniform over legal_actions() (smoke-tests the loop)
 - [ ] install Lovely + Steamodded + coder/balatrobot; drive the REAL game with
       a scripted policy; validate 3 scoring cases from tests against the real game
 - Done when: heuristic clears antes 1-2 consistently in sim; scoring validated
