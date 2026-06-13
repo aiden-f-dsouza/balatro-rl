@@ -72,6 +72,13 @@ V1_HANDS_PER_ROUND = 4      # base hands
 V1_DISCARDS_PER_ROUND = 3   # base discards
 V1_HAND_SIZE = 8            # cards drawn to hand
 V1_STARTING_MONEY = 4
+V1_MAX_JOKERS = 5           # joker slots
+
+# Cash-out economy. Best-effort real-game values; TODO validate via bridge:
+# blind reward $3/$4/$5 (small/big/boss), $1 per unused hand, interest $1 per
+# $5 held (computed on money BEFORE this cash-out's earnings), capped at $5.
+BLIND_CASH_REWARD = (3, 4, 5)  # small, big, boss
+INTEREST_CAP = 5
 
 # Blind score requirements scale per ante. The real curve is nonlinear and
 # stake-dependent; this is a placeholder shape to get the loop running.

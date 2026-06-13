@@ -1,14 +1,28 @@
 """Reduced-scope Balatro simulator (v1).
 
-Public API for now is the scoring path. The game loop (engine.py), shop, deck,
-and the Gymnasium env are built in later phases (see .claude/ROADMAP.md).
+Public API: the scoring path plus the Phase 0 game loop (deck, engine, shop).
+The Gymnasium env comes in Phase 1 (see .claude/ROADMAP.md).
 """
 
 from .cards import C, Card, Edition, Enhancement, Rank, Seal, Suit
 from .config import HandType
+from .deck import Deck, standard_52
+from .engine import (
+    Action,
+    BuyJoker,
+    Discard,
+    Engine,
+    LeaveShop,
+    Phase,
+    PlayHand,
+    Reroll,
+    SelectBlind,
+    SellJoker,
+)
 from .hands import evaluate_hand
 from .jokers import JOKER_REGISTRY, Joker, make
 from .scoring import ScoreResult, score_hand
+from .shop import Shop, sell_value
 
 __all__ = [
     "C",
@@ -25,4 +39,18 @@ __all__ = [
     "Joker",
     "JOKER_REGISTRY",
     "make",
+    "Deck",
+    "standard_52",
+    "Shop",
+    "sell_value",
+    "Engine",
+    "Phase",
+    "Action",
+    "SelectBlind",
+    "PlayHand",
+    "Discard",
+    "BuyJoker",
+    "SellJoker",
+    "Reroll",
+    "LeaveShop",
 ]
