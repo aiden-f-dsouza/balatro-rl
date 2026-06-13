@@ -1,0 +1,50 @@
+[project]
+name = "balatro-rl"
+version = "0.1.0"
+description = "A reduced-scope Balatro simulator and RL agent, with a bridge to the real game."
+readme = "README.md"
+requires-python = ">=3.11"
+
+# Core deps are intentionally light so that running the sim and its tests
+# does not require installing torch / SB3. Add the RL stack via the optional
+# group below once you reach Phase 1.
+dependencies = [
+    "numpy>=1.26",
+]
+
+[project.optional-dependencies]
+# Phase 1+: install with `uv sync --extra rl`
+rl = [
+    "gymnasium>=0.29",
+    "stable-baselines3>=2.3",
+    "sb3-contrib>=2.3",   # provides MaskablePPO
+    "torch>=2.2",
+    "wandb>=0.17",
+]
+# Phase 3: the live-game bridge talks to coder/balatrobot over JSON-RPC.
+bridge = [
+    "requests>=2.31",
+]
+# Phase 1+ sweeps / batch eval on Modal.
+sweep = [
+    "modal>=0.64",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.uv]
+# This repo lives under OneDrive, which rejects uv's default hardlinking.
+link-mode = "copy"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["balatro_sim"]
